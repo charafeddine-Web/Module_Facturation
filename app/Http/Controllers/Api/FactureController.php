@@ -19,7 +19,31 @@ class FactureController extends Controller
     }
 
     /**
-     * Créer une facture
+     * @OA\Post(
+     *     path="/api/factures",
+     *     summary="Créer une facture avec lignes",
+     *     tags={"Factures"},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="client_id", type="integer"),
+     *             @OA\Property(property="date", type="string", format="date"),
+     *             @OA\Property(
+     *                 property="lignes",
+     *                 type="array",
+     *                 @OA\Items(
+     *                     type="object",
+     *                     @OA\Property(property="description", type="string"),
+     *                     @OA\Property(property="quantite", type="integer"),
+     *                     @OA\Property(property="prix_unitaire_ht", type="number", format="float"),
+     *                     @OA\Property(property="taux_tva", type="number", format="float")
+     *                 )
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(response=201, description="Facture créée avec succès")
+     * )
      */
     public function store(Request $request)
     {
@@ -33,12 +57,10 @@ class FactureController extends Controller
             'lignes.*.taux_tva' => 'required|in:0,5.5,10,20',
         ]);
 
-        // Calcul des totaux
         $total_ht = collect($data['lignes'])->sum(fn($l) => $l['quantite'] * $l['prix_unitaire_ht']);
         $total_tva = collect($data['lignes'])->sum(fn($l) => $l['quantite'] * $l['prix_unitaire_ht'] * ($l['taux_tva'] / 100));
         $total_ttc = $total_ht + $total_tva;
 
-        // Création facture
         $facture = Facture::create([
             'client_id' => $data['client_id'],
             'date' => $data['date'],
@@ -47,7 +69,6 @@ class FactureController extends Controller
             'total_ttc' => $total_ttc,
         ]);
 
-        // Création lignes
         foreach ($data['lignes'] as $ligne) {
             LigneFacture::create([
                 'facture_id' => $facture->id,

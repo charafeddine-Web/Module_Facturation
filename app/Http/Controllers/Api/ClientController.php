@@ -9,7 +9,16 @@ use Illuminate\Http\Request;
 class ClientController extends Controller
 {
     /**
-     * Lister tous les clients
+     * @OA\Get(
+     *     path="/api/clients",
+     *     summary="Lister tous les clients",
+     *     tags={"Clients"},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Liste des clients",
+     *         @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/User"))
+     *     )
+     * )
      */
     public function index()
     {
