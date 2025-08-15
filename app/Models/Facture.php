@@ -22,7 +22,7 @@ class Facture extends Model
      */
     public function client()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'client_id');
     }
 
     /**
